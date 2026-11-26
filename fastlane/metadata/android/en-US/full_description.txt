@@ -1,0 +1,21 @@
+Tiny Markdown Widget shows the content of a local Markdown file directly on your home screen. It is deliberately minimal: the APK is under 80 kB, it uses no WebView and no AndroidX/Material dependencies, and it renders CommonMark into Android spans and a bitmap.
+
+Features:
+
+- CommonMark plus strikethrough, task lists and GFM tables
+- Reload button in the widget
+- Per-widget settings: font size, text color, background color, background opacity (0-100 %) and show/hide file name
+- Widgets can be resized down to 2x1 cells; longer content is clipped
+- UI text defaults to English, with German translations included in the app
+
+Limitations:
+
+- No editing of displayed files
+- No toggling of task checkboxes (they are shown as checked/unchecked symbols)
+- No clickable links
+- No images (alt text is shown instead)
+- No scrolling
+
+Tiny Markdown Widget has no icon in the app drawer. After installation, long-press your home screen, choose Widgets, select "Tiny Markdown Widget", place it and pick a Markdown file in the configuration screen. You can uninstall it from Android Settings -> Apps -> Tiny Markdown Widget.
+
+The app is free software licensed under GPL-3.0-or-later. The source code is available at https://github.com/MaxGyver83/tiny-markdown-widget
