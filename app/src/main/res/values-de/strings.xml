@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiny Markdown Widget</string>
+    <string name="widget_name">Markdown-Datei</string>
+    <string name="config_title">Widget konfigurieren</string>
+    <string name="widget_content">Gerenderter Markdown-Inhalt</string>
+    <string name="no_file">Keine Datei ausgewählt</string>
+
+    <string name="config_file_label">Markdown-Datei</string>
+    <string name="config_select_file">Datei auswählen</string>
+    <string name="config_show_file_name">Dateiname im Widget anzeigen</string>
+    <string name="config_font_size_label">Schriftgröße</string>
+    <string name="font_size_value">%d sp</string>
+    <string name="font_size_placeholder">14 sp</string>
+    <string name="reload_symbol">↻</string>
+    <string name="settings_symbol">⚙</string>
+    <string name="config_background_label">Hintergrundfarbe</string>
+    <string name="config_background_alpha_label">Deckkraft des Hintergrunds</string>
+    <string name="background_alpha_value">%d %%</string>
+    <string name="background_alpha_placeholder">100 %</string>
+    <string name="config_text_color_label">Textfarbe</string>
+    <string name="config_save">Speichern und neu laden</string>
+    <string name="color_hint">#RRGGBB</string>
+    <string name="config_pick_color">Wählen</string>
+    <string name="color_picker_title">Farbe wählen</string>
+
+    <string name="error_no_permission">Kein dauerhafter Zugriff auf die Datei möglich.</string>
+    <string name="error_read">Datei konnte nicht gelesen werden.</string>
+    <string name="hint_no_file">Bitte im Einstellungen-Menü (⚙) eine Markdown-Datei auswählen.</string>
+    <string name="toast_invalid_color">Ungültige Farbe. Bitte #RRGGBB eingeben.</string>
+</resources>

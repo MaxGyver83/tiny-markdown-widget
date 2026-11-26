@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/config_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/config_file_label"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/select_file_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/config_select_file" />
+
+        <TextView
+            android:id="@+id/selected_file_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/no_file"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/show_file_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/config_show_file_name" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/config_font_size_label"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/font_size_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/font_size_placeholder" />
+
+        <SeekBar
+            android:id="@+id/font_size_seek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="24" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/config_background_label"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/background_color"
+                android:layout_width="120dp"
+                android:layout_height="wrap_content"
+                android:hint="@string/color_hint"
+                android:inputType="text"
+                android:maxLines="1"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/background_color_pick"
+                android:layout_width="96dp"
+                android:layout_height="wrap_content"
+                android:text="@string/config_pick_color" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/config_background_alpha_label"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/background_alpha_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/background_alpha_placeholder" />
+
+        <SeekBar
+            android:id="@+id/background_alpha_seek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/config_text_color_label"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/text_color"
+                android:layout_width="120dp"
+                android:layout_height="wrap_content"
+                android:hint="@string/color_hint"
+                android:inputType="text"
+                android:maxLines="1"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/text_color_pick"
+                android:layout_width="96dp"
+                android:layout_height="wrap_content"
+                android:text="@string/config_pick_color" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/save_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/config_save" />
+
+    </LinearLayout>
+
+</ScrollView>

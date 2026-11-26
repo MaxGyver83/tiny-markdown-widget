@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiny Markdown Widget</string>
+    <string name="widget_name">Markdown file</string>
+    <string name="config_title">Configure widget</string>
+    <string name="widget_content">Rendered Markdown content</string>
+    <string name="no_file">No file selected</string>
+
+    <string name="config_file_label">Markdown file</string>
+    <string name="config_select_file">Select file</string>
+    <string name="config_show_file_name">Show file name in widget</string>
+    <string name="config_font_size_label">Font size</string>
+    <string name="font_size_value">%d sp</string>
+    <string name="font_size_placeholder">14 sp</string>
+    <string name="reload_symbol">↻</string>
+    <string name="settings_symbol">⚙</string>
+    <string name="config_background_label">Background color</string>
+    <string name="config_background_alpha_label">Background opacity</string>
+    <string name="background_alpha_value">%d %%</string>
+    <string name="background_alpha_placeholder">100 %</string>
+    <string name="config_text_color_label">Text color</string>
+    <string name="config_save">Save and reload</string>
+    <string name="color_hint">#RRGGBB</string>
+    <string name="config_pick_color">Pick</string>
+    <string name="color_picker_title">Pick a color</string>
+
+    <string name="error_no_permission">Could not get persistent access to the file.</string>
+    <string name="error_read">Could not read the file.</string>
+    <string name="hint_no_file">Please select a Markdown file in the settings menu (⚙).</string>
+    <string name="toast_invalid_color">Invalid color. Enter #RRGGBB.</string>
+</resources>
