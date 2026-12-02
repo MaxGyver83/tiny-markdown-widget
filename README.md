@@ -4,7 +4,7 @@ A very small Android widget that renders a local Markdown file.
 
 ## Features
 
-- It's tiny (APK size is less than 80 kB).
+- It's tiny (the signed APK size is about 90 kB).
 - Supports CommonMark Markdown, plus strikethrough, task lists and tables.
 - Reload button in the widget.
 - Configurable: font size, text color, background color and opacity,
@@ -77,7 +77,7 @@ The best widget I could find was
 It works, but it doesn't fulfill these requirements:
 
 - Given how little it does, it should be small. Android-Markdown-Widget's APK is
-  huge, about 18 MB. That's roughly 240× the size of Tiny Markdown Widget.
+  huge, about 18 MB. That's roughly 200× the size of Tiny Markdown Widget.
 - It should be configurable: font size, text color, background color, background
   opacity.
 - I want a reload button.

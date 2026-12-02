@@ -1,4 +1,4 @@
-Tiny Markdown Widget shows the content of a local Markdown file directly on your home screen. It is deliberately minimal: the APK is under 80 kB, it uses no WebView and no AndroidX/Material dependencies, and it renders CommonMark into Android spans and a bitmap.
+Tiny Markdown Widget shows the content of a local Markdown file directly on your home screen. It is deliberately minimal: the (signed) APK is about 90 kB, it uses no WebView and no AndroidX/Material dependencies, and it renders CommonMark into Android spans and a bitmap.
 
 Features:
 
