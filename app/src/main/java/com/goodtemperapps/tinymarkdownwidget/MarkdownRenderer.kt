@@ -1,8 +1,6 @@
 package com.goodtemperapps.tinymarkdownwidget
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -16,9 +14,6 @@ import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.text.style.UnderlineSpan
-import android.util.TypedValue
-import android.view.View
-import android.widget.TextView
 import org.commonmark.Extension
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
@@ -66,66 +61,26 @@ object MarkdownRenderer {
         )
         .build()
 
-    /** Renders markdown directly into a bitmap: no WebView, no HTML, no AndroidX. */
-    fun render(
+    /**
+     * Builds the styled text without rasterizing it. A [android.widget.TextView] in the launcher
+     * measures it at the widget's real width, so paragraphs and lists wrap at the correct place
+     * for any widget size. The text view must use the same size, padding and line spacing.
+     */
+    fun buildSpanned(
         context: Context,
         markdown: String,
-        widthPx: Int,
-        heightPx: Int,
         fontSizeSp: Float,
         textColor: Int,
         backgroundColor: Int,
-    ): Bitmap {
+    ): CharSequence {
         val metrics = context.resources.displayMetrics
-        val spanned = SpanBuilder(
+        return SpanBuilder(
             textColor = textColor,
             backgroundColor = backgroundColor,
             density = metrics.density,
             scaledDensity = metrics.density * context.resources.configuration.fontScale,
             fontSizeSp = fontSizeSp,
         ).build(markdown)
-        return draw(context, spanned, widthPx, heightPx, fontSizeSp, textColor)
-    }
-
-    /** Renders a plain message (hints, errors) with the same look as markdown text. */
-    fun renderPlain(
-        context: Context,
-        text: String,
-        widthPx: Int,
-        heightPx: Int,
-        fontSizeSp: Float,
-        textColor: Int,
-    ): Bitmap = draw(context, SpannableStringBuilder(text), widthPx, heightPx, fontSizeSp, textColor)
-
-    private fun draw(
-        context: Context,
-        content: CharSequence,
-        widthPx: Int,
-        heightPx: Int,
-        fontSizeSp: Float,
-        textColor: Int,
-    ): Bitmap {
-        val width = widthPx.coerceAtLeast(1)
-        val height = heightPx.coerceAtLeast(1)
-        val padding = (8 * context.resources.displayMetrics.density).toInt()
-
-        val view = TextView(context.applicationContext).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp)
-            setTextColor(textColor)
-            setBackgroundColor(Color.TRANSPARENT)
-            setPadding(padding, padding, padding, padding)
-            setLineSpacing(0f, 1.15f)
-        }
-        view.setText(content, TextView.BufferType.SPANNABLE)
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
-        )
-        view.layout(0, 0, width, height)
-
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
-        return bitmap
     }
 
     private class SpanBuilder(

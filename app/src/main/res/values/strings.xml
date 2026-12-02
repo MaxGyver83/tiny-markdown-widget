@@ -3,7 +3,6 @@
     <string name="app_name">Tiny Markdown Widget</string>
     <string name="widget_name">Markdown file</string>
     <string name="config_title">Configure widget</string>
-    <string name="widget_content">Rendered Markdown content</string>
     <string name="no_file">No file selected</string>
 
     <string name="config_file_label">Markdown file</string>

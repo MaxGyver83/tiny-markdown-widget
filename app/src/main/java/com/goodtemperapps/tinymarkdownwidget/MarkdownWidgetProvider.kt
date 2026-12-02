@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import java.io.BufferedReader
@@ -20,8 +21,6 @@ import java.io.InputStreamReader
 class MarkdownWidgetProvider : AppWidgetProvider() {
 
     private data class WidgetSize(
-        val widthPx: Int,
-        val heightPx: Int,
         val heightDp: Int,
         val portrait: Boolean,
     )
@@ -113,7 +112,7 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         )
         if (!showFileName) {
             // No header means no buttons: tapping the document opens the settings.
-            views.setOnClickPendingIntent(R.id.markdown_image, settingsPendingIntent(context, widgetId))
+            views.setOnClickPendingIntent(R.id.markdown_text, settingsPendingIntent(context, widgetId))
         }
         views.setTextColor(R.id.reload_button, prefs.textColor)
         views.setTextColor(R.id.settings_button, prefs.textColor)
@@ -122,8 +121,6 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         views.setOnClickPendingIntent(R.id.reload_button, reloadPendingIntent(context, widgetId))
         views.setOnClickPendingIntent(R.id.settings_button, settingsPendingIntent(context, widgetId))
 
-        val headerPx = (40 * context.resources.displayMetrics.density).toInt()
-        val contentHeightPx = (size.heightPx - if (showFileName) headerPx else 0).coerceAtLeast(48)
         val content = if (prefs.uri == null) {
             context.getString(R.string.hint_no_file)
         } else {
@@ -134,18 +131,37 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        views.setImageViewBitmap(
-            R.id.markdown_image,
-            MarkdownRenderer.render(
+        // The launcher lays the text out at the widget's real width, so paragraphs and lists
+        // wrap in the right place instead of inside a guessed bitmap size. RemoteViews travels
+        // through Binder, so keep the spanned text well below the ~1 MB transaction limit; a
+        // widget only ever shows its first screenful anyway.
+        val markdown = if (content.length <= MAX_TEXT_CHARS) {
+            content
+        } else {
+            content.substring(0, MAX_TEXT_CHARS) + "\n…"
+        }
+        views.setTextViewText(
+            R.id.markdown_text,
+            MarkdownRenderer.buildSpanned(
                 context = context,
-                markdown = content,
-                widthPx = size.widthPx,
-                heightPx = contentHeightPx,
+                markdown = markdown,
                 fontSizeSp = prefs.fontSizeSp,
                 textColor = prefs.textColor,
                 backgroundColor = prefs.backgroundColor,
             ),
         )
+        // Pixels instead of SP: some launchers do not apply the system display-size override to
+        // RemoteViews, which would make the text (and the span metrics computed here) disagree.
+        // Deriving both from this context's metrics keeps size, padding and indents consistent.
+        val metrics = context.resources.displayMetrics
+        views.setTextViewTextSize(
+            R.id.markdown_text,
+            TypedValue.COMPLEX_UNIT_PX,
+            prefs.fontSizeSp * metrics.scaledDensity,
+        )
+        val padding = (8 * metrics.density).toInt()
+        views.setViewPadding(R.id.markdown_text, padding, padding, padding, padding)
+        views.setTextColor(R.id.markdown_text, prefs.textColor)
         manager.updateAppWidget(widgetId, views)
     }
 
@@ -158,25 +174,15 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         val effectiveOptions = manager.getAppWidgetOptions(widgetId)
         if (options != null) effectiveOptions.putAll(options)
         val portrait = context.resources.configuration.orientation == ORIENTATION_PORTRAIT
-        val widthKey = if (portrait) {
-            AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
-        } else {
-            AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
-        }
         val heightKey = if (portrait) {
             AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
         } else {
             AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
         }
-        val widthDp = effectiveOptions.getInt(widthKey, 180)
-        val heightDp = effectiveOptions.getInt(heightKey, 180)
-        val density = context.resources.displayMetrics.density
-        return WidgetSize(
-            widthPx = (widthDp * density).toInt().coerceAtLeast(48),
-            heightPx = (heightDp * density).toInt().coerceAtLeast(48),
-            heightDp = heightDp,
-            portrait = portrait,
-        )
+        // Only the height is still needed: it decides whether the header fits. Launchers that
+        // report no options get the documented 3x2 default so the header stays visible.
+        val heightDp = effectiveOptions.getInt(heightKey, DEFAULT_HEIGHT_DP)
+        return WidgetSize(heightDp = heightDp, portrait = portrait)
     }
 
     private fun readMarkdown(context: Context, uriString: String): String {
@@ -234,6 +240,11 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         // APPWIDGET_UPDATE is a system-only broadcast; use a private action for manual reloads.
         private const val ACTION_RELOAD = "com.goodtemperapps.tinymarkdownwidget.RELOAD"
         private const val MAX_CHARS = 1_000_000
+
+        // Spanned text is sent through Binder, unlike a bitmap. Even with many spans, 50k
+        // characters stay below the ~1 MB transaction limit. A widget only shows a screenful.
+        private const val MAX_TEXT_CHARS = 50_000
+        private const val DEFAULT_HEIGHT_DP = 180
         private const val ONE_ROW_PORTRAIT_DP = 105
         private const val ONE_ROW_LANDSCAPE_DP = 60
 
