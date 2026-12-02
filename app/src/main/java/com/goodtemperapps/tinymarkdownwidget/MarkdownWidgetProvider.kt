@@ -146,7 +146,7 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         // RemoteViews, which would make the text (and the span metrics computed here) disagree.
         // Deriving both from this context's metrics keeps size, padding and indents consistent.
         val metrics = context.resources.displayMetrics
-        val textSizePx = prefs.fontSizeSp * metrics.scaledDensity
+        val textSizePx = prefs.fontSizeSp * metrics.density * context.resources.configuration.fontScale
         val padding = (8 * metrics.density).toInt()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Quotes become nested views whose bars span all wrapped lines (RemoteViews.addView).
