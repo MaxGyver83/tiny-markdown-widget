@@ -4,7 +4,7 @@ A very small Android widget that renders a local Markdown file.
 
 ## Features
 
-- It's tiny (the signed APK size is about 90 kB).
+- It's tiny (the signed APK size is less than 100 kB).
 - Supports CommonMark Markdown, plus strikethrough, task lists and tables.
 - Reload button in the widget.
 - Configurable: font size, text color, background color and opacity,
