@@ -57,6 +57,16 @@ with `sdk.dir=...`).
 
 The APK is written to `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
+The AAB file for Google Play, signed with my upload key, can be built with:
+
+```sh
+./gradlew clean bundlePlay
+```
+
+This build reads certain values from the environment (`PLAY_UPLOAD_*`).
+
+The AAB is written to `app/build/outputs/bundle/play/app-play.aab`.
+
 ## Motivation/Other widgets
 
 I was looking for a small open-source widget that can display the content of a

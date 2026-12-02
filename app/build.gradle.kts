@@ -5,6 +5,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val uploadStoreFile = providers.environmentVariable("PLAY_UPLOAD_STORE_FILE").orNull
+val uploadStorePassword = providers.environmentVariable("PLAY_UPLOAD_STORE_PASSWORD").orNull
+val uploadKeyAlias = providers.environmentVariable("PLAY_UPLOAD_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("PLAY_UPLOAD_KEY_PASSWORD").orNull
+
 android {
     namespace = "com.goodtemperapps.tinymarkdownwidget"
     compileSdk = 36
@@ -17,11 +22,28 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("play") {
+            storeFile = file(uploadStoreFile ?: "upload.jks")
+            storePassword = uploadStorePassword ?: ""
+            keyAlias = uploadKeyAlias ?: "upload"
+            keyPassword = uploadKeyPassword ?: ""
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+
+        create("play") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("play")
         }
     }
 
