@@ -57,4 +57,13 @@
         android:hyphenationFrequency="none"
         android:lineSpacingMultiplier="1.15" />
 
+    <!-- Used on Android 12+ instead of markdown_text: one view per block, quotes with bars. -->
+    <LinearLayout
+        android:id="@+id/markdown_blocks"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
 </LinearLayout>

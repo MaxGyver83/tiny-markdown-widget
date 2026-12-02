@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -113,6 +114,7 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         if (!showFileName) {
             // No header means no buttons: tapping the document opens the settings.
             views.setOnClickPendingIntent(R.id.markdown_text, settingsPendingIntent(context, widgetId))
+            views.setOnClickPendingIntent(R.id.markdown_blocks, settingsPendingIntent(context, widgetId))
         }
         views.setTextColor(R.id.reload_button, prefs.textColor)
         views.setTextColor(R.id.settings_button, prefs.textColor)
@@ -140,30 +142,97 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         } else {
             content.substring(0, MAX_TEXT_CHARS) + "\n…"
         }
-        views.setTextViewText(
-            R.id.markdown_text,
-            MarkdownRenderer.buildSpanned(
+        // Pixels instead of SP: some launchers do not apply the system display-size override to
+        // RemoteViews, which would make the text (and the span metrics computed here) disagree.
+        // Deriving both from this context's metrics keeps size, padding and indents consistent.
+        val metrics = context.resources.displayMetrics
+        val textSizePx = prefs.fontSizeSp * metrics.scaledDensity
+        val padding = (8 * metrics.density).toInt()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Quotes become nested views whose bars span all wrapped lines (RemoteViews.addView).
+            views.setViewVisibility(R.id.markdown_text, View.GONE)
+            views.setViewVisibility(R.id.markdown_blocks, View.VISIBLE)
+            views.setViewPadding(R.id.markdown_blocks, padding, padding, padding, padding)
+            views.removeAllViews(R.id.markdown_blocks)
+            val blocks = MarkdownRenderer.buildBlocks(
                 context = context,
                 markdown = markdown,
                 fontSizeSp = prefs.fontSizeSp,
                 textColor = prefs.textColor,
                 backgroundColor = prefs.backgroundColor,
-            ),
-        )
-        // Pixels instead of SP: some launchers do not apply the system display-size override to
-        // RemoteViews, which would make the text (and the span metrics computed here) disagree.
-        // Deriving both from this context's metrics keeps size, padding and indents consistent.
-        val metrics = context.resources.displayMetrics
-        views.setTextViewTextSize(
-            R.id.markdown_text,
-            TypedValue.COMPLEX_UNIT_PX,
-            prefs.fontSizeSp * metrics.scaledDensity,
-        )
-        val padding = (8 * metrics.density).toInt()
-        views.setViewPadding(R.id.markdown_text, padding, padding, padding, padding)
-        views.setTextColor(R.id.markdown_text, prefs.textColor)
+            )
+            val style = BlockStyle(
+                textSizePx = textSizePx,
+                textColor = prefs.textColor,
+                barColor = MarkdownRenderer.mutedColor(prefs.textColor, prefs.backgroundColor),
+                barWidthPx = (2 * metrics.density).toInt().coerceAtLeast(1),
+                quoteGapPx = (8 * metrics.density).toInt(),
+            )
+            addBlocks(context, views, R.id.markdown_blocks, blocks, style)
+        } else {
+            views.setTextViewText(
+                R.id.markdown_text,
+                MarkdownRenderer.buildSpanned(
+                    context = context,
+                    markdown = markdown,
+                    fontSizeSp = prefs.fontSizeSp,
+                    textColor = prefs.textColor,
+                    backgroundColor = prefs.backgroundColor,
+                ),
+            )
+            views.setTextViewTextSize(R.id.markdown_text, TypedValue.COMPLEX_UNIT_PX, textSizePx)
+            views.setViewPadding(R.id.markdown_text, padding, padding, padding, padding)
+            views.setTextColor(R.id.markdown_text, prefs.textColor)
+        }
         manager.updateAppWidget(widgetId, views)
     }
+
+    private data class BlockStyle(
+        val textSizePx: Float,
+        val textColor: Int,
+        val barColor: Int,
+        val barWidthPx: Int,
+        val quoteGapPx: Int,
+    )
+
+    /**
+     * Adds one view per block. Blank lines between blocks are spacer views with the same text
+     * size, so their height matches a real blank line in the text.
+     */
+    private fun addBlocks(
+        context: Context,
+        parent: RemoteViews,
+        parentId: Int,
+        blocks: List<MarkdownBlock>,
+        style: BlockStyle,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        blocks.forEachIndexed { index, block ->
+            if (index > 0) parent.addView(parentId, textBlock(context, style, " "))
+            when (block) {
+                is MarkdownBlock.Text -> parent.addView(parentId, textBlock(context, style, block.text))
+                is MarkdownBlock.Quote -> {
+                    val quote = RemoteViews(context.packageName, R.layout.widget_quote)
+                    quote.setInt(R.id.quote_bar, "setBackgroundColor", style.barColor)
+                    quote.setViewLayoutWidth(
+                        R.id.quote_bar,
+                        style.barWidthPx.toFloat(),
+                        TypedValue.COMPLEX_UNIT_PX,
+                    )
+                    quote.setViewPadding(R.id.quote_content, style.quoteGapPx, 0, 0, 0)
+                    addBlocks(context, quote, R.id.quote_content, block.blocks, style)
+                    parent.addView(parentId, quote)
+                }
+            }
+        }
+    }
+
+    private fun textBlock(context: Context, style: BlockStyle, text: CharSequence): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_text_block).apply {
+            setTextViewText(R.id.block_text, text)
+            setTextViewTextSize(R.id.block_text, TypedValue.COMPLEX_UNIT_PX, style.textSizePx)
+            setTextColor(R.id.block_text, style.textColor)
+        }
 
     private fun widgetSize(
         context: Context,

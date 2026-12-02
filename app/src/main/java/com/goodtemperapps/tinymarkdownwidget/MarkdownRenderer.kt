@@ -50,6 +50,12 @@ import org.commonmark.node.Text
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
 
+/** Text between quotes, or a quote whose content is again a list of blocks. */
+sealed interface MarkdownBlock {
+    class Text(val text: CharSequence) : MarkdownBlock
+    class Quote(val blocks: List<MarkdownBlock>) : MarkdownBlock
+}
+
 object MarkdownRenderer {
     private val parser: Parser = Parser.builder()
         .extensions(
@@ -80,8 +86,43 @@ object MarkdownRenderer {
             density = metrics.density,
             scaledDensity = metrics.density * context.resources.configuration.fontScale,
             fontSizeSp = fontSizeSp,
+            blockMode = false,
         ).build(markdown)
     }
+
+    /**
+     * Like [buildSpanned], but quotes stay separate so the widget can draw their bars on every
+     * line. Text outside quotes is returned as one block per run without outer blank lines.
+     */
+    fun buildBlocks(
+        context: Context,
+        markdown: String,
+        fontSizeSp: Float,
+        textColor: Int,
+        backgroundColor: Int,
+    ): List<MarkdownBlock> {
+        val metrics = context.resources.displayMetrics
+        return SpanBuilder(
+            textColor = textColor,
+            backgroundColor = backgroundColor,
+            density = metrics.density,
+            scaledDensity = metrics.density * context.resources.configuration.fontScale,
+            fontSizeSp = fontSizeSp,
+            blockMode = true,
+        ).buildBlocks(markdown)
+    }
+
+    fun mutedColor(textColor: Int, backgroundColor: Int): Int = blend(textColor, backgroundColor, 0.35f)
+
+    private fun blend(foreground: Int, background: Int, amount: Float): Int {
+        val r = blendChannel(Color.red(foreground), Color.red(background), amount)
+        val g = blendChannel(Color.green(foreground), Color.green(background), amount)
+        val b = blendChannel(Color.blue(foreground), Color.blue(background), amount)
+        return Color.rgb(r, g, b)
+    }
+
+    private fun blendChannel(a: Int, b: Int, amount: Float): Int =
+        (a * (1f - amount) + b * amount).toInt().coerceIn(0, 255)
 
     private class SpanBuilder(
         private val textColor: Int,
@@ -89,8 +130,12 @@ object MarkdownRenderer {
         private val density: Float,
         scaledDensity: Float,
         fontSizeSp: Float,
+        private val blockMode: Boolean,
     ) {
         private val out = SpannableStringBuilder()
+        private var sink = mutableListOf<MarkdownBlock>()
+        private val outerSinks = ArrayDeque<MutableList<MarkdownBlock>>()
+        private var textStart = 0
         private val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         private val prefixPaint = Paint().apply {
             isAntiAlias = true
@@ -102,8 +147,36 @@ object MarkdownRenderer {
         fun build(markdown: String): SpannableStringBuilder {
             out.clear()
             out.append("") // make sure the builder is editable after clear()
+            textStart = 0
             renderBlocks(parser.parse(markdown), tight = false, depth = 0)
             return out
+        }
+
+        fun buildBlocks(markdown: String): List<MarkdownBlock> {
+            build(markdown)
+            flushText()
+            return sink
+        }
+
+        /** Moves the text written since the last flush into the current block list. */
+        private fun flushText() {
+            var start = textStart
+            var end = out.length
+            while (start < end && out[start] == '\n') start++
+            while (end > start && out[end - 1] == '\n') end--
+            if (end > start) sink.add(MarkdownBlock.Text(out.subSequence(start, end)))
+            textStart = out.length
+        }
+
+        private fun renderQuote(node: Node, depth: Int) {
+            flushText()
+            outerSinks.addLast(sink)
+            sink = mutableListOf()
+            renderBlocks(node, tight = false, depth = depth + 1)
+            flushText()
+            val quote = MarkdownBlock.Quote(sink)
+            sink = outerSinks.removeLast()
+            sink.add(quote)
         }
 
         private fun renderBlocks(parent: Node, tight: Boolean, depth: Int) {
@@ -141,7 +214,7 @@ object MarkdownRenderer {
 
                 is BulletList, is OrderedList -> renderList(node, depth)
 
-                is BlockQuote -> {
+                is BlockQuote -> if (blockMode) renderQuote(node, depth) else {
                     val start = out.length
                     out.append("│ ")
                     out.setSpan(ForegroundColorSpan(mutedColor()), start, out.length, flags)
@@ -398,7 +471,7 @@ object MarkdownRenderer {
             }
         }
 
-        private fun mutedColor(): Int = blend(textColor, backgroundColor, 0.35f)
+        private fun mutedColor(): Int = MarkdownRenderer.mutedColor(textColor, backgroundColor)
 
         private fun linkColor(): Int =
             if (isDark(backgroundColor)) Color.parseColor("#8AB4F8") else Color.parseColor("#1565C0")
@@ -409,16 +482,6 @@ object MarkdownRenderer {
             } else {
                 Color.argb(35, 0, 0, 0)
             }
-
-        private fun blend(foreground: Int, background: Int, amount: Float): Int {
-            val r = blendChannel(Color.red(foreground), Color.red(background), amount)
-            val g = blendChannel(Color.green(foreground), Color.green(background), amount)
-            val b = blendChannel(Color.blue(foreground), Color.blue(background), amount)
-            return Color.rgb(r, g, b)
-        }
-
-        private fun blendChannel(a: Int, b: Int, amount: Float): Int =
-            (a * (1f - amount) + b * amount).toInt().coerceIn(0, 255)
 
         private fun isDark(color: Int): Boolean =
             Color.red(color) * 0.299f + Color.green(color) * 0.587f + Color.blue(color) * 0.114f < 128f
