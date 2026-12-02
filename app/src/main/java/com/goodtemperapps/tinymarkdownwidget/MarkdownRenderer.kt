@@ -147,7 +147,7 @@ object MarkdownRenderer {
                     out.setSpan(ForegroundColorSpan(mutedColor()), start, out.length, flags)
                     renderBlocks(node, tight = false, depth = depth + 1)
                     val end = out.length
-                    val quoteIndent = (16 * density).toInt()
+                    val quoteIndent = (8 * density).toInt()
                     indentParagraphs(start, end, quoteIndent, quoteIndent)
                 }
 
