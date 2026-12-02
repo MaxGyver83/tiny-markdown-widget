@@ -198,7 +198,9 @@ object MarkdownRenderer {
             renderBlocks(item, tight, depth + 1)
 
             val end = out.length
-            val margin = letterWidth.toInt()
+            // Top-level markers keep a small margin. Deeper levels start where the parent text
+            // starts instead of adding another margin, so nesting does not drift far right.
+            val margin = if (depth == 0) (letterWidth * 0.5f).toInt() else 0
             val hangingIndent = (margin + prefixPaint.measureText(prefix) + 2 * density).toInt()
             // Small outer margin; wrapped lines align with the item text just after the marker.
             // Nested lists and blockquotes add their own leading margins on top of this one.
