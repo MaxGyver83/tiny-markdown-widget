@@ -167,6 +167,7 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
                 barColor = MarkdownRenderer.mutedColor(prefs.textColor, prefs.backgroundColor),
                 barWidthPx = (2 * metrics.density).toInt().coerceAtLeast(1),
                 quoteGapPx = (8 * metrics.density).toInt(),
+                codePaddingPx = (8 * metrics.density).toInt(),
             )
             addBlocks(context, views, R.id.markdown_blocks, blocks, style)
         } else {
@@ -193,6 +194,7 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
         val barColor: Int,
         val barWidthPx: Int,
         val quoteGapPx: Int,
+        val codePaddingPx: Int,
     )
 
     /**
@@ -222,6 +224,21 @@ class MarkdownWidgetProvider : AppWidgetProvider() {
                     quote.setViewPadding(R.id.quote_content, style.quoteGapPx, 0, 0, 0)
                     addBlocks(context, quote, R.id.quote_content, block.blocks, style)
                     parent.addView(parentId, quote)
+                }
+                is MarkdownBlock.Code -> {
+                    val code = RemoteViews(context.packageName, R.layout.widget_code_block)
+                    code.setInt(R.id.code_root, "setBackgroundColor", block.backgroundColor)
+                    code.setViewPadding(
+                        R.id.code_root,
+                        style.codePaddingPx,
+                        style.codePaddingPx,
+                        style.codePaddingPx,
+                        style.codePaddingPx,
+                    )
+                    code.setTextViewText(R.id.code_text, block.text)
+                    code.setTextViewTextSize(R.id.code_text, TypedValue.COMPLEX_UNIT_PX, style.textSizePx)
+                    code.setTextColor(R.id.code_text, style.textColor)
+                    parent.addView(parentId, code)
                 }
             }
         }

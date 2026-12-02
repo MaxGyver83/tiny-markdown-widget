@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
@@ -54,6 +55,7 @@ import org.commonmark.parser.Parser
 sealed interface MarkdownBlock {
     class Text(val text: CharSequence) : MarkdownBlock
     class Quote(val blocks: List<MarkdownBlock>) : MarkdownBlock
+    class Code(val text: CharSequence, val backgroundColor: Int) : MarkdownBlock
 }
 
 object MarkdownRenderer {
@@ -381,6 +383,10 @@ object MarkdownRenderer {
         }
 
         private fun renderCode(literal: String) {
+            if (blockMode) {
+                renderCodeBlock(literal)
+                return
+            }
             val start = out.length
             out.append(literal.trimEnd('\n', '\r'))
             val end = out.length
@@ -390,6 +396,16 @@ object MarkdownRenderer {
                 val codeIndent = (8 * density).toInt()
                 indentParagraphs(start, end, codeIndent, codeIndent)
             }
+        }
+
+        /** Code blocks become their own block so the widget can fill a rectangle behind them. */
+        private fun renderCodeBlock(literal: String) {
+            val text = literal.trimEnd('\n', '\r')
+            if (text.isEmpty()) return
+            flushText()
+            val spanned = SpannableString(text)
+            spanned.setSpan(TypefaceSpan("monospace"), 0, text.length, flags)
+            sink.add(MarkdownBlock.Code(spanned, codeBackground()))
         }
 
         private fun renderInlines(parent: Node, depth: Int) {
