@@ -7,9 +7,11 @@ local.properties
 build/
 captures/
 /notes.md
+.envrc
 
 *.jks
 *.keystore
 signing.properties
+/aab/
 .DS_Store
 Thumbs.db
