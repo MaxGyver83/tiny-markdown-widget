@@ -27,7 +27,7 @@ tap the widget to open the settings.
 
 ## How to use
 
-- Install the app.
+- Install the app: Manually (via `adb`) or from [Google Play](https://play.google.com/store/apps/details?id=com.goodtemperapps.tinymarkdownwidget).
 - Long-tap the home-screen background and select "Widgets".
 - Search and select "Tiny Markdown Widget".
 - Tap "Add to home screen".
@@ -78,7 +78,7 @@ The best widget I could find was
 [Tiim/Android-Markdown-Widget](https://github.com/Tiim/Android-Markdown-Widget).
 It works, but it doesn't fulfill these requirements:
 
-- Given how little it does, it should be small. Android-Markdown-Widget's APK is
+- Given how little it does, it should be small. _Android-Markdown-Widget_'s APK is
   huge, about 18 MB. That's roughly 200× the size of Tiny Markdown Widget.
 - It should be configurable: font size, text color, background color, background
   opacity.
