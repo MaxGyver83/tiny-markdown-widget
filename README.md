@@ -2,6 +2,8 @@
 
 A very small Android widget that renders a local Markdown file.
 
+<img width="300" alt="screenshot" src="./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png">
+
 ## Features
 
 - It's tiny (the signed APK size is less than 100 kB).
